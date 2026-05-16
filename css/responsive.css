@@ -1,0 +1,159 @@
+/* ============================================================
+   AGENT 1 — UI/UX ARCHITECT
+   responsive.css — Mobile-First Breakpoint System
+   ============================================================ */
+
+/* ── Base: Mobile (< 480px) ── */
+.container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 var(--sp-4);
+}
+
+.grid--weather {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-4);
+}
+
+.grid--forecast {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-3);
+}
+
+.grid--stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-3);
+}
+
+.hero-temp {
+  font-size: clamp(56px, 14vw, 96px);
+}
+
+.hero-city {
+  font-size: clamp(22px, 6vw, 42px);
+}
+
+.nav__links { display: none; }
+.nav__actions { gap: var(--sp-2); }
+
+.search-bar { max-width: 100%; }
+
+.section-title {
+  font-size: clamp(18px, 4.5vw, 28px);
+}
+
+.forecast-card {
+  padding: var(--sp-3);
+}
+
+.stat-card {
+  padding: var(--sp-4);
+}
+
+.weather-main {
+  padding: var(--sp-5) var(--sp-4);
+  text-align: center;
+}
+
+.weather-icon-main {
+  font-size: clamp(64px, 18vw, 96px);
+}
+
+/* ── Small Mobile (≥ 480px) ── */
+@media (min-width: 480px) {
+  .container { padding: 0 var(--sp-5); }
+
+  .grid--forecast {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .grid--stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ── Tablet (≥ 768px) ── */
+@media (min-width: 768px) {
+  .container { padding: 0 var(--sp-6); }
+
+  .nav__links {
+    display: flex;
+    gap: var(--sp-5);
+  }
+
+  .grid--weather {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-5);
+  }
+
+  .grid--forecast {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .grid--stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .weather-main {
+    padding: var(--sp-7) var(--sp-6);
+    text-align: left;
+  }
+
+  .search-bar { max-width: 480px; }
+
+  .favorites-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+/* ── Desktop (≥ 1024px) ── */
+@media (min-width: 1024px) {
+  .container { padding: 0 var(--sp-7); }
+
+  .grid--weather {
+    grid-template-columns: 1.4fr 1fr;
+    gap: var(--sp-6);
+  }
+
+  .grid--stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .search-bar { max-width: 560px; }
+
+  .sidebar { display: block; }
+}
+
+/* ── Large Desktop (≥ 1280px) ── */
+@media (min-width: 1280px) {
+  .grid--weather {
+    grid-template-columns: 1.6fr 1fr;
+  }
+}
+
+/* ── Ultra Wide (≥ 1600px) ── */
+@media (min-width: 1600px) {
+  .container { max-width: 1480px; }
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .bg-orb { display: none; }
+}
+
+/* ── High Contrast ── */
+@media (prefers-contrast: high) {
+  :root {
+    --border-glass: rgba(255,255,255,0.4);
+    --text-secondary: rgba(240,244,255,0.85);
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "skycast-weather-dashboard",
+  "version": "1.0.0",
+  "description": "Advanced Live Weather Dashboard — SaaS-quality UI powered by OpenWeather API",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve . -p 8080",
+    "dev": "npx live-server --port=5500 --open=index.html",
+    "deploy:vercel": "vercel --prod",
+    "deploy:netlify": "netlify deploy --prod --dir ."
+  },
+  "keywords": [
+    "weather",
+    "dashboard",
+    "openweather",
+    "javascript",
+    "html5",
+    "css3",
+    "responsive",
+    "glassmorphism",
+    "portfolio"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "live-server": "^1.2.2",
+    "serve": "^14.2.1"
+  }
+}

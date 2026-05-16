@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Advanced Live Weather Dashboard — Real-time weather data, 5-day forecast, and analytics powered by OpenWeather API." />
+  <meta name="theme-color" content="#0a0f1e" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="SkyCast — Advanced Weather Dashboard" />
+  <meta property="og:description" content="Real-time weather data with SaaS-quality UI." />
+  <meta property="og:type" content="website" />
+
+  <title>SkyCast — Live Weather Dashboard</title>
+
+  <!-- Stylesheets (Agent 1) -->
+  <link rel="stylesheet" href="css/variables.css?v=2" />
+  <link rel="stylesheet" href="css/animations.css?v=2" />
+  <link rel="stylesheet" href="css/components.css?v=2" />
+  <link rel="stylesheet" href="css/responsive.css?v=2" />
+  <link rel="stylesheet" href="css/style.css?v=2" />
+
+  <!-- Preconnect for fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+</head>
+<body>
+
+  <!-- ── Animated Background ── -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-orb bg-orb--1"></div>
+    <div class="bg-orb bg-orb--2"></div>
+    <div class="bg-orb bg-orb--3"></div>
+    <div class="bg-noise"></div>
+  </div>
+
+  <!-- ── Initial Loader ── -->
+  <div class="loader-overlay" id="loaderOverlay" role="status" aria-label="Loading weather data">
+    <div class="loader-spinner" aria-hidden="true"></div>
+    <p class="loader-text">Fetching atmosphere data…</p>
+  </div>
+
+  <!-- ── Toast Container ── -->
+  <div class="toast-container" id="toastContainer" role="alert" aria-live="polite"></div>
+
+  <!-- ══════════════════════════════════════════
+       NAVBAR
+  ══════════════════════════════════════════ -->
+  <header class="nav" id="navbar" role="banner">
+    <div class="container">
+      <div class="nav__inner">
+
+        <!-- Logo -->
+        <a href="/" class="nav__logo" aria-label="SkyCast home">
+          <span class="nav__logo-icon" aria-hidden="true">🌤</span>
+          Sky<span>Cast</span>
+        </a>
+
+        <!-- Nav Links -->
+        <nav aria-label="Main navigation">
+          <ul class="nav__links">
+            <li><span class="nav__link" data-scroll="weather">Dashboard</span></li>
+            <li><span class="nav__link" data-scroll="forecast">Forecast</span></li>
+            <li><span class="nav__link" data-scroll="stats">Analytics</span></li>
+            <li><span class="nav__link" data-scroll="favorites">Favorites</span></li>
+          </ul>
+        </nav>
+
+        <!-- Actions -->
+        <div class="nav__actions">
+          <!-- Unit toggle -->
+          <div class="unit-toggle" role="group" aria-label="Temperature unit">
+            <button class="unit-toggle__btn active" id="unitCelsius" aria-pressed="true">°C</button>
+            <button class="unit-toggle__btn" id="unitFahrenheit" aria-pressed="false">°F</button>
+          </div>
+
+          <!-- Theme toggle -->
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle light/dark theme" title="Toggle theme">
+            <div class="theme-toggle__thumb" id="themeThumb" aria-hidden="true">🌙</div>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════
+       MAIN APP
+  ══════════════════════════════════════════ -->
+  <main id="app" role="main">
+    <div class="container">
+
+      <!-- ── Hero / Search ── -->
+      <section class="hero" aria-label="Search weather">
+        <div class="hero__top">
+          <div>
+            <p class="hero__greeting" id="greetingText">Good morning</p>
+            <h1 class="hero__title">Your <span>Weather</span> Dashboard</h1>
+          </div>
+
+          <!-- Search Controls -->
+          <div style="display:flex; flex-direction:column; gap:12px; align-items:flex-start; width:100%; max-width:540px;">
+            <div class="search-bar" role="search">
+              <label for="searchInput" class="sr-only">Search city</label>
+              <input
+                type="text"
+                id="searchInput"
+                class="search-bar__input"
+                placeholder="Search city, country…"
+                autocomplete="off"
+                aria-autocomplete="list"
+                aria-controls="searchDropdown"
+                aria-label="Search for a city"
+              />
+              <span class="search-bar__icon" aria-hidden="true">🔍</span>
+              <button class="search-bar__btn" id="searchBtn" aria-label="Search weather">Search</button>
+
+              <!-- Dropdown -->
+              <div class="search-dropdown" id="searchDropdown" role="listbox" aria-label="Recent searches"></div>
+            </div>
+
+            <!-- Geo + date row -->
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <button class="geo-btn" id="geoBtn" aria-label="Use my location">
+                📍 Use My Location
+              </button>
+              <span style="font-size:13px; color:var(--text-muted);" id="currentDate"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error Banner -->
+        <div class="error-banner" id="errorBanner" role="alert">
+          <span>⚠️</span>
+          <span id="errorMessage">City not found. Please try again.</span>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════
+           ADVISORY BANNER
+      ══════════════════════════════════════════ -->
+      <div id="advisoryContainer" style="margin-bottom: var(--sp-5); display: none;"></div>
+
+      <!-- ══════════════════════════════════════════
+           MAIN WEATHER SECTION
+      ══════════════════════════════════════════ -->
+      <section class="section" id="weather" aria-labelledby="weatherHeading">
+        <h2 class="sr-only" id="weatherHeading">Current Weather</h2>
+
+        <div class="grid--weather">
+
+          <!-- Main Weather Card -->
+          <article class="weather-card anim--fadeUp" id="mainWeatherCard" aria-label="Current weather conditions">
+            <div class="weather-main" id="weatherMain">
+              <!-- Skeleton by default -->
+              <div class="skeleton skeleton--text" style="width:40%; margin-bottom:8px;"></div>
+              <div class="skeleton skeleton--title" style="width:60%; margin-bottom:16px;"></div>
+              <div class="skeleton" style="height:80px; width:55%; border-radius:12px; margin-bottom:12px;"></div>
+              <div class="skeleton skeleton--text" style="width:45%;"></div>
+            </div>
+          </article>
+
+          <!-- Details Card -->
+          <article class="weather-card anim--fadeUp delay-2" id="detailsCard" aria-label="Weather details">
+            <div class="details-card" id="detailsContent">
+              <!-- Skeleton -->
+              <div class="skeleton skeleton--text" style="width:50%; margin-bottom:24px;"></div>
+              <div class="skeleton skeleton--text" style="width:80%;"></div>
+              <div class="skeleton skeleton--text" style="width:70%; margin-top:8px;"></div>
+              <div class="skeleton skeleton--text" style="width:75%; margin-top:8px;"></div>
+              <div class="skeleton skeleton--text" style="width:65%; margin-top:8px;"></div>
+              <div class="skeleton skeleton--text" style="width:80%; margin-top:8px;"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════
+           HOURLY FORECAST
+      ══════════════════════════════════════════ -->
+      <section class="section" id="hourly" aria-labelledby="hourlyHeading" style="padding-top:0;">
+        <h2 class="section-title sr-only" id="hourlyHeading">Hourly Forecast</h2>
+        <div class="hourly-scroll-container">
+          <div class="hourly-flex" id="hourlyGrid" role="list">
+            <!-- Skeletons -->
+            <div class="hourly-card skeleton--card skeleton"></div>
+            <div class="hourly-card skeleton--card skeleton"></div>
+            <div class="hourly-card skeleton--card skeleton"></div>
+            <div class="hourly-card skeleton--card skeleton"></div>
+            <div class="hourly-card skeleton--card skeleton"></div>
+            <div class="hourly-card skeleton--card skeleton"></div>
+            <div class="hourly-card skeleton--card skeleton"></div>
+            <div class="hourly-card skeleton--card skeleton"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════
+           5-DAY FORECAST
+      ══════════════════════════════════════════ -->
+      <section class="section" id="forecast" aria-labelledby="forecastHeading">
+        <div class="section-header">
+          <h2 class="section-title" id="forecastHeading">5-Day Forecast</h2>
+          <span class="badge badge--accent" id="forecastCity">—</span>
+        </div>
+
+        <div class="grid--forecast" id="forecastGrid" role="list">
+          <!-- Skeleton cards -->
+          <div class="forecast-card skeleton--card skeleton"></div>
+          <div class="forecast-card skeleton--card skeleton"></div>
+          <div class="forecast-card skeleton--card skeleton"></div>
+          <div class="forecast-card skeleton--card skeleton"></div>
+          <div class="forecast-card skeleton--card skeleton"></div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════
+           WEATHER ANALYTICS / STATS
+      ══════════════════════════════════════════ -->
+      <section class="section" id="stats" aria-labelledby="statsHeading">
+        <div class="section-header">
+          <h2 class="section-title" id="statsHeading">Atmosphere Analytics</h2>
+          <span class="badge badge--warm" id="statsTime">Live</span>
+        </div>
+
+        <div class="grid--stats" id="statsGrid" role="list">
+          <!-- Stat placeholders (filled by JS) -->
+          <div class="stat-card skeleton--card skeleton" aria-hidden="true"></div>
+          <div class="stat-card skeleton--card skeleton" aria-hidden="true"></div>
+          <div class="stat-card skeleton--card skeleton" aria-hidden="true"></div>
+          <div class="stat-card skeleton--card skeleton" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════
+           FAVORITES & RECENT SEARCHES
+      ══════════════════════════════════════════ -->
+      <section class="section" id="favorites" aria-labelledby="favsHeading">
+        <div class="grid--weather">
+
+          <!-- Favorites -->
+          <div>
+            <div class="section-header">
+              <h2 class="section-title" id="favsHeading">⭐ Favorite Cities</h2>
+              <button class="btn btn--ghost" id="clearFavsBtn" style="font-size:12px; padding:6px 14px;">Clear All</button>
+            </div>
+            <div class="recent-list" id="favoritesContainer" role="list">
+              <div class="empty-state" id="favsEmpty">
+                <span class="empty-state__icon">⭐</span>
+                <p class="empty-state__title">No favorites yet</p>
+                <p style="font-size:13px; color:var(--text-muted);">Search a city and star it!</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Searches -->
+          <div>
+            <div class="section-header">
+              <h2 class="section-title">🕒 Recent Searches</h2>
+              <button class="btn btn--ghost" id="clearRecentBtn" style="font-size:12px; padding:6px 14px;">Clear</button>
+            </div>
+            <div class="recent-list" id="recentContainer" role="list">
+              <div class="empty-state" id="recentEmpty">
+                <span class="empty-state__icon">🔍</span>
+                <p class="empty-state__title">No recent searches</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ── Add to Favorite Button (shown when weather loaded) ── -->
+      <div style="text-align:center; padding-bottom:var(--sp-6); display:none;" id="favBtnWrapper">
+        <button class="btn btn--primary" id="addFavoriteBtn" aria-label="Add current city to favorites">
+          ⭐ Add to Favorites
+        </button>
+      </div>
+
+    </div><!-- /container -->
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <p>
+        🌤 <strong>SkyCast</strong> — Built with ❤️ using
+        <a href="https://openweathermap.org/api" target="_blank" rel="noopener">OpenWeather API</a>
+        · Data refreshes every 10 min
+      </p>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════════
+       JAVASCRIPT (Agents 2, 3, 4)
+  ══════════════════════════════════════════ -->
+  <script src="js/utils.js?v=2"></script>
+  <script src="js/api.js?v=2"></script>
+  <script src="js/weatherService.js?v=2"></script>
+  <script src="js/geolocation.js?v=2"></script>
+  <script src="js/storage.js?v=2"></script>
+  <script src="js/theme.js?v=2"></script>
+  <script src="js/ui.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
+
+</body>
+</html>
